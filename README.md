@@ -1,38 +1,38 @@
 # DSP Image Compression Tool
 
-Görüntü sıkıştırma algoritmalarını (JPEG / DCT ve JPEG2000 / DWT) adım adım gösteren web tabanlı bir DSP projesi.
+A web-based DSP project that demonstrates image compression algorithms (JPEG / DCT and JPEG2000 / DWT) step by step.
 
-## Özellikler
+## Features
 
-- **JPEG (DCT):** 8x8 bloklara ayırma, 2B DCT, kuantalama ve ters dönüşüm
-- **JPEG2000 (DWT):** Çok seviyeli dalgacık dönüşümü, farklı dalgacık filtreleri, kayıplı / kayıpsız mod
-- **Huffman kodlama**
-- **PSNR** ile kalite ölçümü
-- Blok bazlı işlem görselleştirmesi
+- **JPEG (DCT):** 8x8 block splitting, 2D DCT, quantization and inverse transform
+- **JPEG2000 (DWT):** Multi-level wavelet transform, selectable wavelet filters, lossy / lossless mode
+- **Huffman coding**
+- Quality measurement with **PSNR**
+- Block-level processing visualization
 
-## Proje Yapısı
+## Project Structure
 
 ```
-├── index.html        # Ana arayüz
-├── docs.html         # "Nasıl çalışır" sayfası
-├── script.js         # Frontend mantığı
-├── style.css         # Stiller
-├── start.bat         # Windows için tek tıkla başlatma
-├── assets/           # Görseller
+├── index.html        # Main interface
+├── docs.html         # "How it works" page
+├── script.js         # Frontend logic
+├── style.css         # Styles
+├── start.bat         # One-click launcher for Windows
+├── assets/           # Images
 └── backend/
-    ├── main.py           # FastAPI sunucusu (/compress, /process_block)
-    ├── dsp_engine.py     # DCT / DWT / PSNR hesaplamaları
-    ├── huffman.py        # Huffman kodlama
+    ├── main.py           # FastAPI server (/compress, /process_block)
+    ├── dsp_engine.py     # DCT / DWT / PSNR computations
+    ├── huffman.py        # Huffman coding
     └── requirements.txt
 ```
 
-## Kurulum ve Çalıştırma
+## Setup and Running
 
-Gereksinim: Python 3.11+
+Requirement: Python 3.11+
 
-**Windows:** `start.bat` dosyasına çift tıklayın.
+**Windows:** Double-click `start.bat`.
 
-**Manuel:**
+**Manual:**
 
 ```bash
 cd backend
@@ -40,4 +40,4 @@ pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
 
-Ardından `index.html` dosyasını tarayıcıda açın. Backend `http://127.0.0.1:8000` adresinde çalışır.
+Then open `index.html` in your browser. The backend runs at `http://127.0.0.1:8000`.
