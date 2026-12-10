@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - DSP Compressor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.6;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .docs-page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        .docs-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .docs-header h1 {
+            font-size: 2.8rem;
+            color: #0f172a;
+            margin-bottom: 16px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .docs-header p {
+            font-size: 1.15rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 40px;
+            transition: all 0.2s;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .back-link:hover {
+            color: white;
+            background: #3b82f6;
+            border-color: #3b82f6;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        .docs-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f1f5f9;
+        }
+        .docs-card h2 {
+            font-size: 1.6rem;
+            color: #0f172a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .docs-card h2 i {
+            color: #3b82f6;
+            background: #eff6ff;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+        }
+        .docs-step {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .docs-step:last-child {
+            margin-bottom: 0;
+        }
+        .step-number {
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+        .step-content {
+            flex: 1;
+        }
+        .step-content h3 {
+            font-size: 1.2rem;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+        .step-content p {
+            color: #475569;
+            font-size: 1rem;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+        .metric-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 16px;
+            transition: transform 0.2s;
+        }
+        .metric-box:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+        .metric-box h4 {
+            color: #0f172a;
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .metric-box h4 i {
+            color: #3b82f6;
+            font-size: 1.2rem;
+        }
+        .info-alert {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 24px;
+            border-radius: 0 16px 16px 0;
+            color: #1e3a8a;
+            font-size: 1rem;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.05);
+            margin-top: 40px;
+        }
+        .info-alert i {
+            margin-top: 4px;
+        }
+        @media (max-width: 768px) {
+            .docs-card { padding: 24px; }
+            .docs-step { flex-direction: column; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="docs-page">
+        <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Compressor</a>
+        
+        <header class="docs-header">
+            <h1>How It Works</h1>
+            <p>Your complete guide to the DSP Image Compression tool. Learn about the algorithms, settings, and metrics.</p>
+        </header>
+
+        <div class="docs-card">
+            <h2><i class="fa-solid fa-microchip"></i> System Overview</h2>
+            <p>This platform is a modular, web-based digital signal processing (DSP) tool designed for image compression. It implements industry-standard algorithms. The system allows you to experiment with different compression strategies on various image types and observe real-time objective performance metrics.</p>
+        </div>
+
+        <div class="docs-card">
+            <h2><i class="fa-solid fa-list-ol"></i> Step-by-Step Guide</h2>
+            
+            <div class="docs-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Upload an Image</h3>
+                    <p>Provide a grayscale or RGB image. Supported formats are <strong>PNG, BMP, and TIFF</strong>. For optimal processing, standard resolutions like 512x512 or 1024x1024 pixels are recommended. The system supports up to 16-bit depth images.</p>
+                </div>
+            </div>
+            
+            <div class="docs-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Select the Image Category</h3>
+                    <p>The system adapts based on the type of image you provide:</p>
+                    <ul style="margin-top: 12px; padding-left: 20px; color: #475569; line-height: 1.8;">
+                        <li><strong>Natural / Synthetic:</strong> Uses standard lossy compression where you can control the quality vs. size trade-off.</li>
+                        <li><strong>Biomedical / Fingerprint:</strong> Automatically locks the system into a strictly <strong>Lossless</strong> pipeline. This is critical for medical and biometric data where absolutely no pixel information can be lost or altered.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="docs-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Configure the Algorithm</h3>
+                    <p>Choose the mathematical transform used to compress the image data:</p>
+                    <ul style="margin-top: 12px; padding-left: 20px; color: #475569; line-height: 1.8;">
+                        <li><strong>Baseline JPEG (DCT):</strong> Uses 8x8 block-based Discrete Cosine Transform. Best for standard web images. You can adjust the <strong>Quality Factor</strong> to control the compression aggressively.</li>
+                        <li><strong>JPEG2000 (DWT):</strong> Uses Discrete Wavelet Transform. It supports multi-level decomposition (up to 3 levels) and various filters (Haar, Daubechies, 4-Band).</li>
+                        <li><strong>Lossless Mode:</strong> Bypasses lossy quantization entirely and applies the Reversible Integer Wavelet Transform (Le Gall 5/3 filter) for mathematically exact, bit-for-bit reconstruction.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="docs-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Process and Analyze</h3>
+                    <p>Once you click "Process Image", the system offloads the heavy computations (DCT/DWT, Quantization, and Huffman Entropy Coding) to the backend server. You can then use the interactive slider to visually compare the original and reconstructed images side-by-side, evaluate the metrics, and download the final result.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="docs-card">
+            <h2><i class="fa-solid fa-chart-line"></i> Understanding the Metrics</h2>
+            <p style="margin-bottom: 24px;">The backend calculates objective performance metrics to help you evaluate the compression efficiency.</p>
+            
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <h4><i class="fa-solid fa-signal"></i> PSNR</h4>
+                    <p><strong>Peak Signal-to-Noise Ratio:</strong> Evaluates the overall visual quality of the reconstructed image. A higher decibel (dB) value indicates less distortion and better quality.</p>
+                </div>
+                
+                <div class="metric-box">
+                    <h4><i class="fa-solid fa-bug"></i> MSE</h4>
+                    <p><strong>Mean Squared Error:</strong> Measures the absolute mathematical error between the original and compressed pixels. A value of exactly 0.0 means the compression was perfectly lossless.</p>
+                </div>
+                
+                <div class="metric-box">
+                    <h4><i class="fa-solid fa-compress"></i> Comp. Ratio</h4>
+                    <p><strong>Compression Ratio (CR):</strong> Indicates the data reduction efficiency. For example, a ratio of 8.0:1 means the compressed bitstream requires 8 times less storage than the original image.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-alert">
+            <i class="fa-solid fa-server" style="font-size: 1.4rem;"></i>
+            <div>
+                <strong>Technical Architecture Note:</strong> To ensure the frontend UI remains highly responsive, all intense mathematical transformations and entropy coding are executed asynchronously on the Python server. Simulation of noisy channel transmission and progressive network streaming are excluded from this baseline framework.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSP Image Compression Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- LEFT PANEL -->
+        <aside class="sidebar">
+            <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2><div class="logo-icon"><i class="fa-solid fa-microchip"></i></div> DSP Compressor</h2>
+                <a href="docs.html" class="docs-btn" title="Learn how the system works">
+                    <i class="fa-solid fa-book-open"></i> How It Works
+                </a>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fa-solid fa-upload"></i> Upload Image</h3>
+                <div class="dropzone" id="dropzone">
+                    <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                    <p>Drag & drop or <span class="highlight">browse</span></p>
+                    <p class="hint">Accepts: .png, .bmp, .tiff</p>
+                    <p class="hint">Preferred: 512x512, 1024x1024</p>
+                    <button id="loadSampleBtn" class="text-btn">Or try a sample image</button>
+                    <input type="file" id="fileInput" accept=".png, .bmp, .tiff, image/png, image/bmp, image/tiff" hidden>
+                </div>
+                <div id="fileInfo" class="file-info hidden">
+                    <i class="fa-solid fa-file-image file-icon"></i> 
+                    <div class="file-details" style="flex: 1; overflow: hidden;">
+                        <div id="fileName" class="truncate">No file selected</div>
+                        <div id="fileMeta" class="file-meta" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;"></div>
+                    </div>
+                    <i class="fa-solid fa-xmark remove-file" id="removeFile"></i>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3><i class="fa-solid fa-sliders"></i> Compression Settings</h3>
+                
+                <div class="setting-item">
+                    <label for="imageCategorySelect">Image Category</label>
+                    <div class="select-wrapper">
+                        <select id="imageCategorySelect" class="custom-select">
+                            <option value="natural">Natural / Landscape</option>
+                            <option value="synthetic">Computer Generated / Hybrid</option>
+                            <option value="biomedical">Biomedical (X-Ray, MRI)</option>
+                            <option value="fingerprint">Fingerprint</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Mode</label>
+                    <div class="segmented-control">
+                        <input type="radio" id="modeLossy" name="mode" value="lossy" checked>
+                        <label for="modeLossy">Lossy</label>
+                        <input type="radio" id="modeLossless" name="mode" value="lossless">
+                        <label for="modeLossless">Lossless</label>
+                    </div>
+                    <p class="setting-hint" id="modeHint">Standard DCT/DWT compression allowing data loss for higher compression.</p>
+                </div>
+
+                <div class="setting-item">
+                    <label for="algorithmSelect">Algorithm</label>
+                    <div class="select-wrapper">
+                        <select id="algorithmSelect" class="custom-select">
+                            <option value="jpeg">Baseline JPEG (DCT)</option>
+                            <option value="jpeg2000">JPEG2000 (DWT)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="setting-item hidden" id="filterGroup">
+                    <label for="filterSelect">Wavelet Filter</label>
+                    <div class="select-wrapper">
+                        <select id="filterSelect" class="custom-select">
+                            <option value="haar">Haar</option>
+                            <option value="daubechies">Daubechies</option>
+                            <option value="4band">4-Band</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="setting-item" id="qualityGroup">
+                    <div class="label-row">
+                        <label for="qualitySlider">Quality Factor</label>
+                        <span id="qualityValue" class="value-badge">50</span>
+                    </div>
+                    <input type="range" id="qualitySlider" min="1" max="100" value="50" class="custom-slider">
+                </div>
+
+                <div class="setting-item hidden" id="decompositionGroup">
+                    <div class="label-row">
+                        <label for="decompositionSlider">Decomposition Levels</label>
+                        <span id="decompositionValue" class="value-badge">1</span>
+                    </div>
+                    <input type="range" id="decompositionSlider" min="1" max="3" value="1" step="1" class="custom-slider">
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="processBtn" class="primary-btn" disabled>
+                    <i class="fa-solid fa-bolt"></i> Process Image
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <main class="main-content">
+            <!-- TABS NAVIGATION -->
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="compressor-tab">
+                    <i class="fa-solid fa-images"></i> Full Image Compressor
+                </button>
+                <button class="tab-btn" data-tab="visualizer-tab">
+                    <i class="fa-solid fa-table-cells"></i> 8x8 Block Visualizer
+                </button>
+                <button class="tab-btn" data-tab="pdf-comparisons-tab">
+                    <i class="fa-solid fa-code-compare"></i> Comparisons
+                </button>
+            </div>
+
+            <!-- TAB 1: FULL IMAGE COMPRESSOR -->
+            <div id="compressor-tab" class="tab-content active-tab">
+                <!-- METRICS TOP PANEL -->
+                <section class="metrics-panel">
+                    <div class="metric-card">
+                        <div class="metric-icon psnr-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="metric-data">
+                            <h4>PSNR</h4>
+                            <p id="metricPsnr">-- <span class="unit">dB</span></p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon mse-icon"><i class="fa-solid fa-bug"></i></div>
+                        <div class="metric-data">
+                            <h4>MSE</h4>
+                            <p id="metricMse">--</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon cr-icon"><i class="fa-solid fa-compress"></i></div>
+                        <div class="metric-data">
+                            <h4>Comp. Ratio</h4>
+                            <p id="metricCr">--</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VISUALIZATION -->
+                <section class="visualization-area">
+                    <div class="viewer-container" id="viewerContainer">
+                        <div class="placeholder-view" id="placeholderView">
+                            <div class="icon-pulse">
+                                <i class="fa-regular fa-images"></i>
+                            </div>
+                            <h3>No Image Processed</h3>
+                            <p>Upload an image and click <strong>Process Image</strong> to visualize compression results.</p>
+                        </div>
+                        
+                        <div class="loading-overlay hidden" id="loadingOverlay">
+                            <div class="spinner-ring"></div>
+                            <h3>Processing...</h3>
+                            <p>Applying DSP algorithms</p>
+                        </div>
+
+                        <!-- Side-by-Side View -->
+                        <div class="side-by-side-viewer hidden" id="imageSlider">
+                            <div class="viewer-column">
+                                <span class="column-title">Original Image</span>
+                                <div class="image-box">
+                                    <img id="imgBefore" src="" alt="Original Image" style="cursor: crosshair;">
+                                </div>
+                            </div>
+                            <div class="viewer-column">
+                                <span class="column-title">Compressed Image</span>
+                                <div class="image-box">
+                                    <img id="imgAfter" src="" alt="Compressed Image">
+                                </div>
+                                <button id="downloadBtn" class="download-btn" title="Download Compressed Image">
+                                    <i class="fa-solid fa-download"></i> Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 2: 8X8 BLOCK VISUALIZER -->
+            <div id="visualizer-tab" class="tab-content hidden-tab">
+                <section class="visualizer-panel">
+                    <div class="panel-header">
+                        <h3>8x8 Block Cosine Transform Visualizer</h3>
+                        <p>Interactive tool to inspect level-shifting, custom 2D DCT, JPEG Quantization, and reconstructed piksels. <strong style="color: var(--accent-primary);"><i class="fa-solid fa-circle-info"></i> Tip: Click anywhere on the original image in the "Full Image Compressor" tab to load that specific 8x8 block!</strong></p>
+                    </div>
+
+                    <!-- CONTROL BAR -->
+                    <div class="visualizer-controls">
+                        <div class="control-item">
+                            <label for="blockPreset">Select Preset Block</label>
+                            <div class="select-wrapper">
+                                <select id="blockPreset" class="custom-select">
+                                    <option value="flat" selected>Flat Block (value=128)</option>
+                                    <option value="extracted" disabled>Uploaded Image Block (None loaded)</option>
+                                    <option value="gradient">Horizontal Gradient</option>
+                                    <option value="diagonal">Diagonal Gradient</option>
+                                    <option value="checkerboard">Checkerboard (High Freq)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <div class="control-item">
+                            <div class="label-row">
+                                <label for="blockQualitySlider">Block Quality</label>
+                                <span id="blockQualityValue" class="value-badge">50</span>
+                            </div>
+                            <input type="range" id="blockQualitySlider" min="1" max="100" value="50" class="custom-slider">
+                        </div>
+
+                        <div class="control-item check-control">
+                            <input type="checkbox" id="blockLevelShift" checked>
+                            <label for="blockLevelShift">Level Shift -128</label>
+                        </div>
+
+                        <div class="control-item">
+                            <label for="rightGridMode">Right Grid Display</label>
+                            <div class="select-wrapper">
+                                <select id="rightGridMode" class="custom-select">
+                                    <option value="dct">DCT Coeffs F(u,v)</option>
+                                    <option value="qmatrix">Quantization Matrix Q(u,v)</option>
+                                    <option value="quantized">Quantized DCT Coeffs</option>
+                                    <option value="dequantized">Dequantized DCT Coeffs</option>
+                                    <option value="reconstructed">Reconstructed Pixels</option>
+                                    <option value="error">Reconstruction Error</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRIDS DISPLAY -->
+                    <div class="grids-container">
+                        <!-- Left Grid: original pixel block -->
+                        <div class="grid-card">
+                             <div class="grid-header">
+                                <h4>Pixel block • f(x,y)</h4>
+                                <span class="grid-sub">LUMA SAMPLES</span>
+                                
+                                <!-- Visual Crop Preview Container -->
+                                <div id="blockVisualPreviewContainer" style="display: flex; justify-content: center; gap: 16px; margin-top: 12px;">
+                                    <div id="contextCropWrapper" style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                        <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Context (64x64)</span>
+                                        <canvas id="blockContextPreview" width="64" height="64" style="width: 80px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; image-rendering: pixelated; background: #e2e8f0;"></canvas>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                        <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Luma (8x8)</span>
+                                        <canvas id="blockVisualPreview" width="8" height="8" style="width: 80px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; image-rendering: pixelated; background: #e2e8f0;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="matrix-grid-wrapper">
+                                <div class="matrix-grid" id="originalGrid"></div>
+                                <div class="grid-labels-x"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                                <div class="grid-labels-y"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Mid flow indicator -->
+                        <div class="flow-divider">
+                            <div class="flow-arrow">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                            <span id="flowActionText">DCT + SHIFT -128</span>
+                        </div>
+
+                        <!-- Right Grid: custom display -->
+                        <div class="grid-card">
+                            <div class="grid-header">
+                                <h4 id="rightGridTitle">DCT coeffs • F(u,v)</h4>
+                                <span class="grid-sub" id="rightGridSubtitle">FREQUENCY COEFFICIENTS</span>
+                                
+                                <!-- Reconstructed Crop Preview Container -->
+                                <div id="blockReconstructedPreviewContainer" style="display: flex; justify-content: center; gap: 16px; margin-top: 12px;">
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                                        <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Reconstructed (8x8)</span>
+                                        <canvas id="blockReconstructedPreview" width="8" height="8" style="width: 80px; height: 80px; border: 1px solid var(--border-color); border-radius: 4px; image-rendering: pixelated; background: #e2e8f0;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="matrix-grid-wrapper">
+                                <div class="matrix-grid" id="rightGrid"></div>
+                                <div class="grid-labels-x"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                                <div class="grid-labels-y"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formula and interactive panel -->
+                    <div class="visualizer-details">
+                        <div class="formula-box">
+                            <h5>2D DCT Formula:</h5>
+                            <div class="equation" id="dctEquation">
+                                F(u,v) = 1/4 C(u)C(v) &sum;<sub>x=0</sub><sup>7</sup> &sum;<sub>y=0</sub><sup>7</sup> (f(x,y) - 128) cos[(2x+1)u&pi;/16] cos[(2y+1)v&pi;/16]
+                            </div>
+                        </div>
+                        <div class="info-box" id="cellDetailsBox">
+                            <h5>Cell Details</h5>
+                            <p>Hover over or click a cell to view coordinates, values, and calculations.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 3: LIVE LECTURE COMPARISONS -->
+            <div id="pdf-comparisons-tab" class="tab-content hidden-tab">
+                <section class="pdf-comparisons-panel">
+                    <div class="panel-header">
+                        <h3>Discrete Cosine (DCT) vs. Wavelet (DWT) Live Comparison</h3>
+                        <p>Dynamically compress your uploaded image to visualize and compare blocking artifacts against wavelet smoothing at various target bitrates.</p>
+                    </div>
+
+                    <!-- CONTROL BAR -->
+                    <div class="comparison-controls">
+                        <div class="control-item">
+                            <label for="compareBitrateSelect">Target Bitrate</label>
+                            <div class="select-wrapper">
+                                <select id="compareBitrateSelect" class="custom-select">
+                                    <option value="1.0">1.0 bpp (High Quality)</option>
+                                    <option value="0.82">0.82 bpp (Medium-High Quality)</option>
+                                    <option value="0.5">0.5 bpp (Medium Quality)</option>
+                                    <option value="0.25">0.25 bpp (Low-Medium Quality)</option>
+                                    <option value="0.125">0.125 bpp (Low Quality)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                        <button id="runLiveCompareBtn" class="primary-btn" style="max-width: 200px;" disabled>
+                            <i class="fa-solid fa-code-compare"></i> Compare Now
+                        </button>
+                        <span id="compareUploadHint" style="font-size: 0.85rem; color: #ef4444; font-weight: 500;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Please upload an image first
+                        </span>
+                    </div>
+
+                    <!-- IMAGE DISPLAYS -->
+                    <div class="comparison-display-area">
+                        <div class="compare-grid" id="compareGrid">
+                            <!-- Original Panel -->
+                            <div class="compare-card">
+                                <h5>Original Image</h5>
+                                <div class="compare-img-wrapper">
+                                    <img id="compareImgOriginal" src="" alt="Original Comparison Image">
+                                </div>
+                                <div class="compare-metrics-list">
+                                    <p>Bitrate: 8.0 bpp (Uncompressed)</p>
+                                    <p>Format: Source Pixels</p>
+                                </div>
+                            </div>
+
+                            <!-- JPEG Panel -->
+                            <div class="compare-card">
+                                <h5>JPEG (DCT-based)</h5>
+                                <div class="compare-img-wrapper">
+                                    <img id="compareImgJpeg" src="" alt="JPEG DCT Image">
+                                    <div class="compare-loading hidden" id="compareJpegLoading">
+                                        <div class="spinner-ring" style="width:30px; height:30px; border-width: 3px;"></div>
+                                    </div>
+                                </div>
+                                <div class="compare-metrics-list">
+                                    <p>PSNR: <strong id="compJpegPsnr">--</strong></p>
+                                    <p>MSE: <strong id="compJpegMse">--</strong></p>
+                                    <p>Ratio: <strong id="compJpegCr">--</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- Wavelet Panel -->
+                            <div class="compare-card">
+                                <h5>JPEG2000 (DWT-based)</h5>
+                                <div class="compare-img-wrapper">
+                                    <img id="compareImgWavelet" src="" alt="Wavelet DWT Image">
+                                    <div class="compare-loading hidden" id="compareWaveletLoading">
+                                        <div class="spinner-ring" style="width:30px; height:30px; border-width: 3px;"></div>
+                                    </div>
+                                </div>
+                                <div class="compare-metrics-list">
+                                    <p>PSNR: <strong id="compWaveletPsnr">--</strong></p>
+                                    <p>MSE: <strong id="compWaveletMse">--</strong></p>
+                                    <p>Ratio: <strong id="compWaveletCr">--</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANALYTICAL COMMENTARY -->
+                    <div class="analysis-box" style="margin-top: 10px;">
+                        <h5>Dynamic Artifact Analysis (DCT vs. DWT)</h5>
+                        <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-muted);">
+                            <strong>Block Artifacts (DCT)</strong>: When using the Discrete Cosine Transform, the image is compressed in disjoint 8x8 blocks. At extremely low bitrates (e.g. 0.125 bpp), standard quantization strips all but the lowest frequency component (DC). As a result, the reconstructed 8x8 blocks lose their details and merge into single flat-colored squares, creating visible boundary lines (known as blocking or grid artifacts).
+                            <br><br>
+                            <strong>Wavelet Smoothing (DWT)</strong>: The Discrete Wavelet Transform processes the entire image globally instead of in subblocks. When subband coefficients are quantized at low bitrates, high-frequency details (textures and edges) are lost, but because the reconstruction is continuous across the image, the degradation appears as a gradual blur rather than a grid of blocks.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
